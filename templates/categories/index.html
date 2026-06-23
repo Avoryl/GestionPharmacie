@@ -1,0 +1,281 @@
+{% extends 'layout/base.html' %}
+{% block title %}Catégories{% endblock %}
+{% block main_content %}
+<h1 class="text-2xl font-bold mb-4 text-center">Gestion  des Catégories de Médicaments</h1>
+<div class="flex justify-between items-center mb-4">
+  <input
+    type="text"
+    id="search"
+    placeholder="Rechercher une catégorie..."
+    class="block w-1/3 h-10 p-4 ps-10 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+    onkeyup="searchCategories()"
+  />
+  <button
+    onclick="openCreateModal()"
+    class="focus:outline-none text-white bg-green-600 hover:bg-green-700 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2"
+  >
+    Ajouter une Catégorie
+  </button>
+</div>
+
+<table class="min-w-full bg-white shadow-md rounded-lg overflow-hidden">
+  <thead class="bg-gray-400 font-serif">
+    <tr>
+      <th class="py-2 px-4 border-b text-black text-base">N°</th>
+      <th class="py-2 px-4 border-b text-black text-base">Nom</th>
+      <th class="py-2 px-4 border-b text-black text-base">Description</th>
+      <th class="py-2 px-4 border-b text-black text-center text-base">Actions</th>
+    </tr>
+  </thead>
+  <tbody id="categoryTableBody">
+    {% for category in categories %}
+    <tr class="hover:bg-gray-300">
+      <td class="py-2 px-4 border-b">{{ forloop.counter }}</td>
+      <td class="py-2 px-4 border-b">{{ category.nom_Categorie }}</td>
+      <td class="py-2 px-4 border-b">{{ category.description }}</td>
+      <td class="py-2 px-4 border-b flex items-center justify-center flex-row">
+        {% load static %}
+        <button
+          onclick="openEditModal({{ category.id_Categorie }}, '{{ category.nom_Categorie|escapejs }}', '{{ category.description|escapejs }}')"
+          class="bg-yellow-500 text-white px-1.5 py-1 rounded editStockBtn "
+        >
+          <svg
+            class="w-6 h-6 text-gray-800 dark:text-black"
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="m14.304 4.844 2.852 2.852M7 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4.5m2.409-9.91a2.017 2.017 0 0 1 0 2.853l-6.844 6.844L8 14l.713-3.565 6.844-6.844a2.015 2.015 0 0 1 2.852 0Z"
+            />
+          </svg>
+        </button>
+        <button
+          onclick="confirmDelete({{ category.id_Categorie }}, '{{ category.nom_Categorie|escapejs }}')"
+          class="ml-3 bg-red-500 text-white px-1.5 py-1 rounded deleteStockBtn "
+        >
+          <svg
+            class="w-6 h-6 text-gray-800 dark:text-black"
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            fill="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M8.586 2.586A2 2 0 0 1 10 2h4a2 2 0 0 1 2 2v2h3a1 1 0 1 1 0 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8a1 1 0 0 1 0-2h3V4a2 2 0 0 1 .586-1.414ZM10 6h4V4h-4v2Zm1 4a1 1 0 1 0-2 0v8a1 1 0 1 0 2 0v-8Zm4 0a1 1 0 1 0-2 0v8a1 1 0 1 0 2 0v-8Z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </button>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- Modal pour ajouter une catégorie -->
+<div
+  id="createCategoryModal"
+  class="hidden fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center"
+>
+  <div class="bg-white p-4 rounded w-96">
+    <h2 class="text-lg font-bold">Ajouter une Catégorie</h2>
+    <form
+      id="createCategoryForm"
+      method="post"
+      action="{% url 'categories_create' %}"
+    >
+      {% csrf_token %}
+      <div class="mb-4">
+        <label for="nom_Categorie" class="block mb-2 text-sm font-medium text-gray-900 dark:text-gray-900 rounded">Nom</label>
+        <input
+          type="text"
+          name="nom_Categorie"
+          id="nom_Categorie"
+          class="rounded-none rounded-e-lg bg-gray-50 border text-gray-900 focus:ring-blue-500 focus:border-blue-500 block flex-1 min-w-0 w-full text-sm border-gray-300 p-2.5  dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+          required
+        />
+      </div>
+      <div class="mb-4">
+        <label for="description" class="block mb-2 text-sm font-medium text-gray-900">Description</label>
+        <textarea
+          name="description"
+          id="description"
+          rows="4" 
+          class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+        ></textarea>
+      </div>
+      <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">
+        Ajouter
+      </button>
+      <button
+        type="button"
+        onclick="closeCreateModal()"
+        class="text-white bg-gray-800 hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:hover:bg-gray-700 dark:focus:ring-gray-700 dark:border-gray-700"
+      >
+        Annuler
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal pour éditer une catégorie -->
+<div
+  id="editCategoryModal"
+  class="hidden fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center"
+>
+  <div class="bg-white p-4 rounded w-96">
+    <h2 class="text-lg font-bold">Modifier une Catégorie</h2>
+    <form
+      id="editCategoryForm"
+      method="post"
+      action="{% url 'categories_edit' 0 %}"
+      onsubmit="updateFormAction()"
+    >
+      {% csrf_token %}
+      <input type="hidden" name="id_Categorie" id="editCategoryId" />
+      <div class="mb-4">
+        <label for="editNom" class="block mb-2 text-sm font-medium text-gray-900 dark:text-gray-900 rounded">Nom</label>
+        <input
+          type="text"
+          name="nom_Categorie"
+          id="editNom"
+          class="rounded-none rounded-e-lg bg-gray-50 border text-gray-900 focus:ring-blue-500 focus:border-blue-500 block flex-1 min-w-0 w-full text-sm border-gray-300 p-2.5  dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+          required
+        />
+      </div>
+      <div class="mb-4">
+        <label for="editDescription" class="block mb-2 text-sm font-medium text-gray-900">Description</label>
+        <textarea
+          name="description"
+          id="editDescription"
+          rows="4" 
+          class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+        ></textarea>
+      </div>
+      <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">
+        Mettre à jour
+      </button>
+      <button
+        type="button"
+        onclick="closeEditModal()"
+        class="text-white bg-gray-800 hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:hover:bg-gray-700 dark:focus:ring-gray-700 dark:border-gray-700"
+      >
+        Annuler
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal de confirmation de suppression -->
+<div
+  class="modal fade"
+  id="deleteConfirmationModal"
+  tabindex="-1"
+  aria-labelledby="deleteConfirmationModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteConfirmationModalLabel" style="font-size: 24px; font-weight: bold;">
+          Confirmer la Suppression
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body"style="font-size: 18px; font-weight: bold;">
+        <p id="deleteConfirmationMessage"></p>
+      </div>
+      <div class="modal-footer d-flex justify-content-center align-items-center">
+        <form id="deleteForm" method="post" action="" class="d-flex">
+          {% csrf_token %}
+          <button type="button" class="btn btn-outline-primary me-2" data-bs-dismiss="modal">
+            Non
+          </button>
+          <button type="submit" class="btn btn-outline-danger">Oui</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  function openCreateModal() {
+    document.getElementById("createCategoryModal").classList.remove("hidden");
+  }
+
+  function confirmDelete(id, nom) {
+    document.getElementById(
+      "deleteConfirmationMessage"
+    ).innerText = `Êtes-vous sûr de vouloir supprimer la catégorie "${nom}" ?`;
+    document.getElementById("deleteForm").action = "{% url 'categories_delete' 0 %}".replace("0", id);
+    var myModal = new bootstrap.Modal(
+      document.getElementById("deleteConfirmationModal")
+    );
+    myModal.show();
+  }
+
+  function closeDeleteModal() {
+    document.getElementById("deleteConfirmationModal").classList.add("hidden");
+  }
+
+  function closeCreateModal() {
+    document.getElementById("createCategoryModal").classList.add("hidden");
+  }
+
+  function openEditModal(id, nom, description) {
+    document.getElementById("editCategoryId").value = id;
+    document.getElementById("editNom").value = nom;
+    document.getElementById("editDescription").value = description;
+    document.getElementById("editCategoryModal").classList.remove("hidden");
+  }
+
+  function closeEditModal() {
+    document.getElementById("editCategoryModal").classList.add("hidden");
+  }
+
+  function updateFormAction() {
+    const id = document.getElementById("editCategoryId").value;
+    const form = document.getElementById("editCategoryForm");
+    form.action = "{% url 'categories_edit' 0 %}".replace("0", id);
+  }
+
+  function searchCategories() {
+    const input = document.getElementById("search");
+    const filter = input.value.toLowerCase();
+    const table = document.getElementById("categoryTableBody");
+    const rows = table.getElementsByTagName("tr");
+
+    for (let i = 0; i < rows.length; i++) {
+      const cells = rows[i].getElementsByTagName("td");
+      let found = false;
+      for (let j = 0; j < cells.length; j++) {
+        if (cells[j]) {
+          const txtValue = cells[j].textContent || cells[j].innerText;
+          if (txtValue.toLowerCase().indexOf(filter) > -1) {
+            found = true;
+            break;
+          }
+        }
+      }
+      rows[i].style.display = found ? "" : "none";
+    }
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% load static %}
+<aside class="left-sidebar fixed top-0 left-0 z-40 w-72 h-screen transition-transform">
+  <div class="h-full px-4 py-6 overflow-y-auto bg-white border-r border-gray-200">
+    <div class="brand-logo flex items-center justify-between mb-8">
+      <a href="" class="text-nowrap logo-img">
+        {% load static %}
+        <img src="{% static 'assets/images/logos/logo_1.png' %}" width="180" alt="" class="h-16 w-auto" />
+      </a>
+      <div class="close-btn d-xl-none d-block sidebartoggler cursor-pointer" id="sidebarCollapse">
+        <i class="ti ti-x fs-8"></i>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav space-y-2">
+      <ul id="sidebarnav">
+        <li class="nav-small-cap mb-4">
+          <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
+          <span class="hide-menu px-3 text-sm font-semibold text-gray-500 uppercase tracking-wider">Acceuil</span>
+        </li>
+        <li class="sidebar-item">
+          <a class="sidebar-link flex items-center px-2 py-2.5 text-gray-600 rounded-lg hover:bg-blue-500 hover:text-white group" 
+             href="{% url 'sales_dashboard' %}" 
+             aria-expanded="false">
+            <span class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-white">
+              <i class="ti ti-layout-dashboard"></i>
+            </span>
+            <span class="hide-menu ml-4 text-base font-medium">Dashboard</span>
+          </a>
+        </li>
+
+        <li class="nav-small-cap mb-4">
+          <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
+          <span class="hide-menu px-3 text-sm font-semibold text-gray-500 uppercase tracking-wider">Fonctionnalités</span>
+        </li>
+        <li class="sidebar-item">
+          <a class="sidebar-link flex items-center px-4 py-2.5 text-gray-600 rounded-lg hover:bg-blue-500 hover:text-white group"
+             href="{% url 'ventes_index' %}"
+             aria-expanded="false">
+            <span class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-white">
+              <i class="ti ti-shopping-cart"></i>
+            </span>
+            <span class="hide-menu ml-4 text-base font-medium">Rapport des ventes</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a class="sidebar-link flex items-center px-4 py-2.5 text-gray-600 rounded-lg hover:bg-blue-500 hover:text-white group"
+             href="{% url 'pos_index' %}"
+             aria-expanded="false">
+            <span class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-white">
+              <i class="ti ti-device-analytics"></i>
+            </span>
+            <span class="hide-menu ml-4 text-base font-medium">Point de vente</span>
+          </a>
+        </li>
+
+        <li class="nav-small-cap mb-4">
+          <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
+          <span class="hide-menu px-3 text-sm font-semibold text-gray-500 uppercase tracking-wider">GESTIONNAIRE DE VENTES</span>
+        </li>
+        <li class="sidebar-item">
+          <a class="sidebar-link flex items-center px-4 py-2.5 text-gray-600 rounded-lg hover:bg-red-500 hover:text-white group"
+             href="{% url 'logout' %}"
+             aria-expanded="false">
+            <span class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-white">
+              <i class="ti ti-login"></i>
+            </span>
+            <span class="hide-menu ml-4 text-base font-medium">Se Deconnecter</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</aside>
