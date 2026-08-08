@@ -37,11 +37,12 @@
       </div>
     </div>
 
- {% load static %}
-  <script src="{% static 'assets/libs/jquery/dist/jquery.min.js' %}"></script>
-  <script src="{% static 'assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js' %}"></script>
+{% load static %}
+<!-- jQuery et Bootstrap via CDN (les fichiers locaux dist/ sont absents du projet) -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
   <script src="{% static 'assets/js/sidebarmenu.js' %}"></script>
   <script src="{% static 'assets/js/app.min.js' %}"></script>
-  <script src="{% static 'assets/libs/simplebar/dist/simplebar.js' %}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/simplebar@5.3.9/dist/simplebar.min.js"></script>
   </body>
 </html>

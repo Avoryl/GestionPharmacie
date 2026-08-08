@@ -17,6 +17,7 @@ def parametrage_home(request):
 
     gestionnaires_stocks = Utilisateur.objects.filter(role='gestionnaire_stocks')
     gestionnaires_ventes = Utilisateur.objects.filter(role='gestionnaire_ventes')
+    vendeurs = Utilisateur.objects.filter(role='vendeur')
 
     return render(
         request,
@@ -24,6 +25,7 @@ def parametrage_home(request):
         {
             'gestionnaires_stocks': gestionnaires_stocks,
             'gestionnaires_ventes': gestionnaires_ventes,
+            'vendeurs': vendeurs,
         },
     )
 
@@ -51,6 +53,7 @@ def parametrage_add_stock_manager(request):
 
 @login_required
 def parametrage_add_sales_manager(request):
+
     if not request.user.is_superuser:
         messages.error(request, "Accès refusé.")
         return redirect('login')
@@ -68,6 +71,27 @@ def parametrage_add_sales_manager(request):
         form = GestionnaireForm(initial={'role': 'gestionnaire_ventes'})
 
     return render(request, 'parametrage/add_manager.html', {'form': form, 'role': 'gestionnaire_ventes'})
+
+
+@login_required
+def parametrage_add_vendeur(request):
+    if not request.user.is_superuser:
+        messages.error(request, "Accès refusé.")
+        return redirect('login')
+
+    if request.method == 'POST':
+        form = GestionnaireForm(request.POST)
+        if form.is_valid():
+            user = form.save(commit=False)
+            user.set_password(form.cleaned_data['password'])
+            user.role = 'vendeur'
+            user.save()
+            messages.success(request, "Vendeur ajouté avec succès.")
+            return redirect('parametrage_home')
+    else:
+        form = GestionnaireForm(initial={'role': 'vendeur'})
+
+    return render(request, 'parametrage/add_manager.html', {'form': form, 'role': 'vendeur'})
 
 
 @login_required

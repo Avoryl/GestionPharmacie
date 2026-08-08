@@ -148,3 +148,29 @@ SESSION_COOKIE_SECURE = False
 # Email (dev-friendly). En production, config SMTP.
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 DEFAULT_FROM_EMAIL = 'no-reply@GestionPharmacie.local'
+
+# ============================================================
+# Configuration des paiements (FedaPay & KKPay)
+# Remplacez ces valeurs placeholder par vos vraies clés.
+# Les clés peuvent être surchargées via des variables d'environnement.
+# ============================================================
+
+# FedaPay
+FEDAPAY_SECRET_KEY = os.environ.get('FEDAPAY_SECRET_KEY', 'sk_sandbox_VOTRE_CLE_FEDAPAY')
+FEDAPAY_PUBLIC_KEY = os.environ.get('FEDAPAY_PUBLIC_KEY', 'pk_sandbox_VOTRE_CLE_PUBLIQUE_FEDAPAY')
+FEDAPAY_API_URL = os.environ.get('FEDAPAY_API_URL', 'https://api.fedapay.com')
+FEDAPAY_WEBHOOK_SECRET = os.environ.get('FEDAPAY_WEBHOOK_SECRET', '')
+
+# KKPay
+KKPAY_API_URL = os.environ.get('KKPAY_API_URL', 'https://api.kkpay.com')
+KKPAY_API_KEY = os.environ.get('KKPAY_API_KEY', 'VOTRE_CLE_API_KKPAY')
+KKPAY_MERCHANT_ID = os.environ.get('KKPAY_MERCHANT_ID', 'VOTRE_MERCHANT_ID_KKPAY')
+
+# Dev : simuler le paiement sans appeler les API réelles (True en développement)
+PAYMENT_SANDBOX_MODE = os.environ.get('PAYMENT_SANDBOX_MODE', 'True').lower() in ('true', '1', 'yes')
+
+# URL de callback/webhook (à configurer selon l'hébergement en production)
+PAYMENT_CALLBACK_URL = os.environ.get('PAYMENT_CALLBACK_URL', 'http://127.0.0.1:8000/paiement/confirmer/')
+
+# Devise par défaut pour les paiements
+PAYMENT_CURRENCY = os.environ.get('PAYMENT_CURRENCY', 'XOF')

@@ -5,6 +5,7 @@ class Utilisateur(AbstractUser):
     ROLE_CHOICES = [
         ('gestionnaire_stocks', 'Gestionnaire de Stocks'),
         ('gestionnaire_ventes', 'Gestionnaire de Ventes'),
+        ('vendeur', 'Vendeur'),
     ]
 
     role = models.CharField(max_length=50, choices=ROLE_CHOICES)

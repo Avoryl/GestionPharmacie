@@ -2,7 +2,7 @@
 {% block content %}
 <div class="container mt-4">
   <h3>Paramétrage</h3>
-  <p class="text-muted">Gestion des gestionnaires de stocks et ventes.</p>
+  <p class="text-muted">Gestion des gestionnaires de stocks, ventes et vendeurs.</p>
 
   <div class="row mt-3">
     <div class="col-md-6">
@@ -47,6 +47,26 @@
 
           <hr>
           <a class="btn btn-outline-secondary" href="{% url 'sales_dashboard' %}">Voir gestion des ventes</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <h5>Vendeurs</h5>
+          <a class="btn btn-primary mb-3" href="{% url 'parametrage_add_vendeur' %}">Ajouter</a>
+
+          <ul class="list-group">
+            {% for u in vendeurs %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>{{ u.username }}{% if u.phone %} ({{ u.phone }}){% endif %}</span>
+                <a class="btn btn-danger btn-sm" href="{% url 'parametrage_delete_user' u.id %}">Supprimer</a>
+              </li>
+            {% empty %}
+              <li class="list-group-item">Aucun vendeur.</li>
+            {% endfor %}
+          </ul>
         </div>
       </div>
     </div>

@@ -1,6 +1,10 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
+import logging
+
+
 from django.contrib.auth import update_session_auth_hash
+
 from django.contrib.auth.forms import PasswordChangeForm
 from .forms import LoginForm, RegistrationForm
 from .models import Utilisateur
@@ -11,21 +15,27 @@ def login_view(request):
     if request.method == 'POST':
         form = LoginForm(request.POST)
         if form.is_valid():
-            username = form.cleaned_data['username']
+            username = (form.cleaned_data.get('username') or '').strip()
             password = form.cleaned_data['password']
-            user = authenticate(request, username=username, password=password)
-            if user is not None:
+
+            if not username:
+                messages.error(request, "Veuillez saisir un username.")
+                return render(request, 'login.html', {'form': form})
+
+            user = Utilisateur.objects.filter(username__iexact=username).first()
+            if user is not None and user.check_password(password):
                 login(request, user)
                 if user.role == 'gestionnaire_stocks':
                     return redirect('stocks_dashboard')
-                elif user.role == 'gestionnaire_ventes':
+                elif user.role in ('gestionnaire_ventes', 'vendeur'):
                     return redirect('sales_dashboard')
                 else:
                     messages.error(request, "Rôle utilisateur non reconnu.")
             else:
-                messages.error(request, "Identifiants invalides ou mot de passe incorrect")
+                messages.error(request, "Username ou mot de passe incorrect")
         else:
-            messages.error(request, "Le formulaire est invalide.")
+            messages.error(request, f"Le formulaire est invalide : {form.errors.as_json()}")
+
     else:
         form = LoginForm()
     return render(request, 'login.html', {'form': form})

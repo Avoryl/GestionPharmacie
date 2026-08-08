@@ -57,6 +57,23 @@
       <input type="email" id="client-email" class="form-control" placeholder="client@exemple.com" />
     </div>
 
+    <div class="mb-3">
+      <label for="moyen-paiement" class="form-label">Moyen de paiement</label>
+      <select id="moyen-paiement" class="form-control" onchange="togglePaymentFields()">
+        <option value="especes">Espèces</option>
+        <option value="mobile_money">Mobile Money</option>
+        <option value="carte_bancaire">Carte bancaire</option>
+        <option value="fedapay">FedaPay</option>
+        <option value="kkpay">KKPay</option>
+        <option value="autre">Autre</option>
+      </select>
+    </div>
+
+    <div class="mb-3" id="telephone-field" style="display: none;">
+      <label for="telephone" class="form-label">Numéro de téléphone</label>
+      <input type="tel" id="telephone" class="form-control" placeholder="Ex: +229 01 23 45 67" />
+    </div>
+
     <table id="cart-items" class="table">
 
       <thead>
@@ -251,42 +268,71 @@
     updateCart();
   }
 
-function checkout() {
+  function togglePaymentFields() {
+    const moyen = document.getElementById('moyen-paiement').value;
+    const telephoneField = document.getElementById('telephone-field');
+    // Afficher le champ téléphone pour les moyens nécessitant un numéro
+    const requiresPhone = ['mobile_money', 'carte_bancaire', 'fedapay', 'kkpay'];
+    telephoneField.style.display = requiresPhone.includes(moyen) ? 'block' : 'none';
+  }
+
+  function checkout() {
     if (cart.length === 0) {
-        alert("Votre panier est vide.");
-        return;
+      alert("Votre panier est vide.");
+      return;
     }
 
-    const client_email = (document.getElementById('client-email')?.value || '').trim();
+    const clientEmailInput = document.getElementById('client-email');
+    const client_email = (clientEmailInput && clientEmailInput.value ? clientEmailInput.value : '').trim();
+    const moyen_paiement = document.getElementById('moyen-paiement').value;
+    const telephone = document.getElementById('telephone').value.trim();
 
-    console.log("Finalizing sale with cart:", cart, "client_email:", client_email);
+    // Pour FedaPay/KKPay/Mobile Money, un téléphone peut être requis
+    const requiresPhone = ['mobile_money', 'carte_bancaire', 'fedapay', 'kkpay'];
+    if (requiresPhone.includes(moyen_paiement) && !telephone) {
+      alert("Veuillez renseigner le numéro de téléphone pour ce moyen de paiement.");
+      return;
+    }
 
-    $.post(
-        "{% url 'finalize_sale' %}",
-        {
-            cart: JSON.stringify(cart),
-            client_email: client_email,
-            csrfmiddlewaretoken: csrftoken
-        },
-        function (data) {
-            if (data.status === "success") {
-                showReceipt(data.total);
-                cart = [];
-                updateCart();
-            } else {
-                alert(data.message);
-            }
+    const formData = new FormData();
+    formData.append('cart', JSON.stringify(cart));
+    formData.append('client_email', client_email);
+    formData.append('moyen_paiement', moyen_paiement);
+    formData.append('telephone', telephone);
+    formData.append('csrfmiddlewaretoken', csrftoken);
+
+    fetch("{% url 'finalize_sale' %}", {
+      method: 'POST',
+      body: formData,
+      credentials: 'same-origin'
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.status === "success") {
+        showReceipt(data.total, data.moyen_paiement, data.reference);
+        cart = [];
+        updateCart();
+      } else if (data.status === "pending") {
+        // Paiement en attente : proposer de rediriger vers l'URL de paiement
+        if (data.payment_url) {
+          const rediriger = confirm("Paiement en attente de confirmation. Voulez-vous être redirigé vers la page de paiement ?");
+          if (rediriger) {
+            window.location.href = data.payment_url;
+            return;
+          }
         }
-    ).fail(function(jqXHR, textStatus, errorThrown) {
-        console.error("Error finalizing sale: ", textStatus, errorThrown);
-        alert("Une erreur est survenue lors de la finalisation de la vente.");
+        alert(data.message + " (Référence: " + (data.reference || 'N/A') + ")");
+        cart = [];
+        updateCart();
+      } else {
+        alert(data.message);
+      }
+    })
+    .catch(error => {
+      console.error("Error finalizing sale:", error);
+      alert("Une erreur est survenue lors de la finalisation de la vente.");
     });
-}
-
-
-
-
-
+  }
 
   function searchMedicaments() {
     const searchQuery = document
@@ -302,7 +348,7 @@ function checkout() {
     });
   }
 
-  function showReceipt(total) {
+  function showReceipt(total, moyen_paiement, reference) {
     let receipt = `
       <div class="text-center mb-4">
         <h3>Reçu de Vente</h3>
@@ -329,6 +375,8 @@ function checkout() {
         </tr>
       `;
     });
+    total = Number(total || 0);
+    let moyenLabel = (moyen_paiement || 'especes').replace(/_/g, ' ');
     receipt += `
         <tr>
           <td colspan="3"><strong>Total</strong></td>
@@ -336,6 +384,8 @@ function checkout() {
         </tr>
         </tbody>
       </table>
+      <p class="text-center mt-3"><strong>Moyen de paiement :</strong> ${moyenLabel}</p>
+      ${reference ? `<p class="text-center"><strong>Référence :</strong> ${reference}</p>` : ''}
       <p class="text-center mt-4">Merci pour votre achat!</p>
     `;
     document.getElementById("receiptBody").innerHTML = receipt;

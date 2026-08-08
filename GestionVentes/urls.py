@@ -14,7 +14,10 @@ urlpatterns = [
     path('search_ventes/', views.search_ventes, name='search_ventes'),
     path('check_stock/', views.check_stock, name='check_stock'),
 
+    # Paiements
+    path('paiement/initier/', views.payer_vente, name='payer_vente'),
+    path('paiement/confirmer/', views.confirmer_paiement, name='confirmer_paiement'),
+
     # Export des statistiques
     path('export_sales_stats/', views.export_sales_stats, name='export_sales_stats'),
 ]
-

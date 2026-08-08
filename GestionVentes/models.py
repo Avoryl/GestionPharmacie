@@ -4,10 +4,37 @@ from GestionStocks.models import Medicament
 from django.utils import timezone
 
 class Vente(models.Model):
+    MOYEN_PAIEMENT_CHOICES = [
+        ('especes', 'Espèces'),
+        ('mobile_money', 'Mobile Money'),
+        ('carte_bancaire', 'Carte bancaire'),
+        ('fedapay', 'FedaPay'),
+        ('kkpay', 'KKPay'),
+        ('autre', 'Autre'),
+    ]
+
+    STATUT_PAIEMENT_CHOICES = [
+        ('en_attente', 'En attente'),
+        ('paye', 'Payé'),
+        ('echoue', 'Échoué'),
+        ('annule', 'Annulé'),
+    ]
+
     id_Vente = models.AutoField(primary_key=True)
     id_User = models.ForeignKey(Utilisateur, on_delete=models.CASCADE)
     dateVente = models.DateTimeField(default=timezone.now)
     totalVente = models.DecimalField(max_digits=10, decimal_places=2)
+    moyen_paiement = models.CharField(
+        max_length=20,
+        choices=MOYEN_PAIEMENT_CHOICES,
+        default='especes'
+    )
+    reference_paiement = models.CharField(max_length=255, blank=True, null=True)
+    statut_paiement = models.CharField(
+        max_length=20,
+        choices=STATUT_PAIEMENT_CHOICES,
+        default='paye'
+    )
 
     def enregistrerVente(self):
         self.save()

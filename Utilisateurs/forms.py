@@ -2,9 +2,9 @@ from django import forms
 from .models import Utilisateur
 
 class LoginForm(forms.Form):
-    username = forms.CharField(label='Nom d’utilisateur')
-    # Removed role field
+    username = forms.CharField(label="Username")
     password = forms.CharField(widget=forms.PasswordInput, label='Mot de passe')
+
 
 class RegistrationForm(forms.ModelForm):
     username = forms.CharField(label='Nom d’utilisateur', max_length=150)

@@ -9,9 +9,13 @@ def role_required(role):
             if not request.user.is_authenticated:
                 return redirect('login')
                 
-            if request.user.is_superuser or request.user.role == role:
+            allowed = {role}
+            if role == 'gestionnaire_ventes':
+                allowed.add('vendeur')
+
+            if request.user.is_superuser or request.user.role in allowed:
                 return view_func(request, *args, **kwargs)
-            else:
-                raise PermissionDenied  # Lève une erreur 403
+
+            raise PermissionDenied  # Lève une erreur 403
         return _wrapped_view
     return decorator
